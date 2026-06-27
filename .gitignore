@@ -1,0 +1,23 @@
+# --- OS / editor ---
+.DS_Store
+Thumbs.db
+.claude/
+
+# AI/tooling artifacts
+.github/modernize/
+
+# --- Backend (Spring Boot / Maven) ---
+backend/target/
+backend/HELP.md
+# Local SQLite database (created at runtime)
+*.db
+*.db-shm
+*.db-wal
+
+# --- Frontend (Angular) ---
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+
+# --- Logs / scratch ---
+*.log

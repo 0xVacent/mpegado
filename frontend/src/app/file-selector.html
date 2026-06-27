@@ -1,0 +1,83 @@
+<section class="card">
+  <h2>Select file</h2>
+
+  <label class="field file-field">
+    <span>Source file</span>
+    <input type="file" accept="video/*,audio/*" (change)="onFileSelected($event)" />
+    @if (store.selectedFile()) {
+      <small class="filename">{{ store.selectedFile()!.name }}</small>
+    }
+  </label>
+
+  @if (store.proxyState() === 'preparing') {
+    <p class="hint muted">⏳ Preparing a preview on the server (your browser can’t play this codec directly)…</p>
+  }
+
+  @if (store.selectedFile() && store.audioTrackList().length >= 2) {
+    <div class="preview-audio">
+      <span class="field-label">Preview audio</span>
+      <select [ngModel]="store.previewTrack()" (ngModelChange)="store.selectPreviewTrack(+$event)">
+        @for (t of store.audioTrackList(); track t.index) {
+          <option [value]="t.index">{{ trackLabel(t) }}</option>
+        }
+      </select>
+      @if (store.switchingTrack()) {
+        <span class="muted">⏳ switching…</span>
+      }
+    </div>
+  }
+
+  @if (store.selectedFile()) {
+    <div class="preview-area">
+      @if (store.previewUrl() && !store.manualFallback()) {
+        <video
+          #video
+          class="preview"
+          [src]="store.previewUrl()"
+          controls
+          (loadedmetadata)="store.onMetadata()"
+          (error)="store.onVideoError()"></video>
+      }
+
+      <aside class="media-info">
+        <h3>Original</h3>
+        @if (store.probing() && !store.mediaInfo()) {
+          <p class="muted">Reading metadata…</p>
+        } @else if (store.mediaInfo(); as info) {
+          <dl>
+            <dt>Container</dt><dd>{{ info.container || '—' }}</dd>
+            <dt>Duration</dt><dd>{{ store.duration() > 0 ? formatTimecode(store.duration()) : '—' }}</dd>
+            @if (info.video; as v) {
+              <dt>Resolution</dt>
+              <dd>{{ v.width && v.height ? v.width + ' × ' + v.height : '—' }}</dd>
+              <dt>FPS</dt><dd>{{ v.fps ?? '—' }}</dd>
+              <dt>Video</dt>
+              <dd>{{ v.codec || '—' }}@if (v.pixelFormat) { <span class="muted"> · {{ v.pixelFormat }}</span> }</dd>
+              <dt>Video rate</dt><dd>{{ formatBitrate(v.bitRate) }}</dd>
+            }
+            @if (info.audio; as a) {
+              <dt>Audio</dt>
+              <dd>{{ a.codec || '—' }}@if (a.channels) { <span class="muted"> · {{ a.channels }}ch</span> }</dd>
+              <dt>Sample rate</dt>
+              <dd>{{ a.sampleRate ? (a.sampleRate / 1000) + ' kHz' : '—' }}</dd>
+            }
+            <dt>Overall rate</dt><dd>{{ formatBitrate(info.bitRate) }}</dd>
+            <dt>Size</dt><dd>{{ formatSize(info.sizeBytes) }}</dd>
+          </dl>
+        } @else {
+          <p class="muted">Metadata unavailable.</p>
+        }
+      </aside>
+    </div>
+  }
+
+  @if (store.proxyState() === 'ready') {
+    <p class="hint muted">▶ Previewing a server-generated proxy. Edits run on your original file.</p>
+  }
+
+  @if (store.manualFallback()) {
+    <p class="hint muted">
+      Couldn’t build a preview for this file, but editing still works — set trim times manually.
+    </p>
+  }
+</section>

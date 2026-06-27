@@ -1,0 +1,51 @@
+<section class="card">
+  <div class="panel-head">
+    <h2>Trim clip</h2>
+    <label class="toggle">
+      <input type="checkbox"
+             [ngModel]="store.trimEnabled()"
+             (ngModelChange)="store.trimEnabled.set($event)" />
+      <span>Apply</span>
+    </label>
+  </div>
+
+  <div class="scrub-row">
+    <label class="field">
+      <span>Start (seconds)</span>
+      <input type="number" min="0" step="0.01"
+             [ngModel]="store.start()" (ngModelChange)="setStart(+$event)" />
+    </label>
+    <button class="ghost" type="button" [disabled]="!store.canScrub()" (click)="setStartToCurrent()">
+      Set to current
+    </button>
+    <button class="ghost" type="button" [disabled]="!store.canScrub()" (click)="store.seek(store.start())">
+      ⏮ Jump
+    </button>
+  </div>
+
+  <div class="scrub-row">
+    <label class="field">
+      <span>End (seconds)</span>
+      <input type="number" min="0" step="0.01"
+             [ngModel]="store.end()" (ngModelChange)="setEnd(+$event)" />
+    </label>
+    <button class="ghost" type="button" [disabled]="!store.canScrub()" (click)="setEndToCurrent()">
+      Set to current
+    </button>
+    <button class="ghost" type="button" [disabled]="!store.canScrub()" (click)="store.seek(store.end())">
+      ⏭ Jump
+    </button>
+  </div>
+
+  <p class="hint muted">
+    @if (store.duration() > 0) {
+      Duration {{ formatTimecode(store.duration()) }} ·
+    }
+    Selection {{ formatTimecode(store.start()) }} → {{ formatTimecode(store.end()) }}
+    (<span class="timecode">{{ formatTimecode(store.selectionLength()) }}</span>)
+  </p>
+
+  @if (!store.canScrub()) {
+    <p class="hint muted">Tip: select a playable file to scrub and capture in/out points from the preview.</p>
+  }
+</section>

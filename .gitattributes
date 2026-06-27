@@ -1,0 +1,9 @@
+# Normalize line endings: store as LF in the repo, check out native on Windows.
+* text=auto eol=lf
+
+# Windows-only scripts must stay CRLF
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# The Maven wrapper shell script must stay LF
+mvnw text eol=lf

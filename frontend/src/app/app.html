@@ -1,0 +1,95 @@
+<div class="page">
+  <header class="masthead">
+    <h1>mpegado</h1>
+    <p>Select a file, stack your edits, process in one pass.</p>
+  </header>
+
+  <app-file-selector />
+
+  @if (editor.ready()) {
+    <div class="presets">
+      <span class="muted">Presets:</span>
+      <button class="ghost" (click)="editor.applyPreset('discord')">Discord</button>
+      <button class="ghost" (click)="editor.applyPreset('twitter')">Twitter / X</button>
+    </div>
+
+    <nav class="tabs">
+      <button class="tab" [class.active]="tab() === 'convert'" (click)="tab.set('convert')">
+        Convert
+        @if (editor.convertEnabled()) { <span class="dot"></span> }
+      </button>
+      <button class="tab" [class.active]="tab() === 'trim'" (click)="tab.set('trim')">
+        Trim
+        @if (editor.trimActive()) { <span class="dot"></span> }
+      </button>
+      <button class="tab" [class.active]="tab() === 'audio'" (click)="tab.set('audio')">
+        Audio
+        @if (editor.audioActive()) { <span class="dot"></span> }
+      </button>
+    </nav>
+
+    @switch (tab()) {
+      @case ('convert') { <app-convert-form /> }
+      @case ('trim') { <app-trim-form /> }
+      @case ('audio') { <app-audio-form /> }
+    }
+
+    <section class="card process-card">
+      <div class="process-summary">
+        @if (editSummary().length) {
+          <span class="muted">Will apply:</span>
+          @for (part of editSummary(); track part) {
+            <span class="chip">{{ part }}</span>
+          }
+        } @else {
+          <span class="muted">Enable Convert or Trim above, then process.</span>
+        }
+      </div>
+
+      @if (editor.error()) {
+        <p class="error">{{ editor.error() }}</p>
+      }
+
+      <button class="primary" [disabled]="!editor.canProcess()" (click)="editor.process()">
+        {{ editor.processing() ? 'Processing…' : 'Process file' }}
+      </button>
+    </section>
+  }
+
+  <section class="card">
+    <h2>Jobs</h2>
+    @if (store.jobs().length === 0) {
+      <p class="muted">No jobs yet.</p>
+    }
+    <ul class="jobs">
+      @for (job of store.jobs(); track job.id) {
+        <li class="job">
+          <div class="job-head">
+            <span class="job-name">
+              @for (op of job.operations; track op) {
+                <span class="op-tag">{{ op }}</span>
+              }
+              {{ jobLabel(job) }}
+            </span>
+            <span class="badge" [class]="job.status.toLowerCase()">{{ job.status }}</span>
+          </div>
+
+          @if (store.isActive(job)) {
+            <div class="bar"><div class="bar-fill" [style.width.%]="job.progress"></div></div>
+            <small class="muted">{{ job.progress }}%</small>
+          }
+
+          @if (job.status === 'COMPLETED') {
+            <a class="download" [href]="store.downloadUrl(job)" download>
+              Download {{ job.outputFilename }}
+            </a>
+          }
+
+          @if (job.status === 'FAILED') {
+            <p class="error">{{ job.errorMessage }}</p>
+          }
+        </li>
+      }
+    </ul>
+  </section>
+</div>

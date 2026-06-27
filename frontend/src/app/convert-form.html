@@ -1,0 +1,101 @@
+<section class="card">
+  <div class="panel-head">
+    <h2>Convert / encode</h2>
+    <label class="toggle">
+      <input type="checkbox"
+             [ngModel]="store.convertEnabled()"
+             (ngModelChange)="store.convertEnabled.set($event)" />
+      <span>Apply</span>
+    </label>
+  </div>
+
+  <div class="grid">
+    <label class="field">
+      <span>Target format</span>
+      <select [ngModel]="store.targetFormat()" (ngModelChange)="setFormat($event)">
+        @for (f of formats(); track f.value) {
+          <option [value]="f.value">{{ f.label }}</option>
+        }
+      </select>
+    </label>
+
+    <label class="field">
+      <span>Resolution</span>
+      <select [ngModel]="store.scaleHeight()" (ngModelChange)="setResolution($event)">
+        @for (r of resolutions; track r.value) {
+          <option [value]="r.value">{{ r.label }}</option>
+        }
+      </select>
+    </label>
+
+    <label class="field">
+      <span>Frame rate</span>
+      <select [ngModel]="store.fps()" (ngModelChange)="setFps($event)">
+        @for (r of framerates; track r.value) {
+          <option [value]="r.value">{{ r.label }}</option>
+        }
+      </select>
+    </label>
+
+    <label class="field">
+      <span>Video codec</span>
+      <select [ngModel]="store.videoCodec()" (ngModelChange)="setVideoCodec($event)">
+        <option value="">Auto (container default)</option>
+        @for (c of videoCodecs(); track c.value) {
+          <option [value]="c.value">{{ c.label }}{{ c.hardware ? ' ⚡' : '' }}</option>
+        }
+      </select>
+    </label>
+
+    <label class="field">
+      <span>Audio codec</span>
+      <select [ngModel]="store.audioCodec()" (ngModelChange)="setAudioCodec($event)">
+        <option value="">Auto (container default)</option>
+        @for (c of audioCodecs(); track c.value) {
+          <option [value]="c.value">{{ c.label }}</option>
+        }
+      </select>
+    </label>
+
+    <label class="field">
+      <span>Max file size (MB)</span>
+      <input type="number" min="1" step="1" placeholder="No limit"
+             [ngModel]="store.maxSizeMb()" (ngModelChange)="setMaxSize($event)" />
+    </label>
+  </div>
+
+  <div class="compression">
+    <div class="panel-head">
+      <span class="field-label">Compression</span>
+      <label class="toggle">
+        <input type="checkbox"
+               [disabled]="!!store.maxSizeMb()"
+               [ngModel]="store.compressionEnabled()"
+               (ngModelChange)="toggleCompression($event)" />
+        <span>Recompress</span>
+      </label>
+    </div>
+
+    <input class="slider" type="range" min="0" max="4" step="1"
+           [disabled]="!store.compressionEnabled() || !!store.maxSizeMb()"
+           [ngModel]="compressionIndex()"
+           (ngModelChange)="setCompressionIndex(+$event)" />
+
+    <div class="slider-scale">
+      @for (lvl of levels; track lvl) {
+        <span [class.current]="store.compression() === lvl">{{ lvl | titlecase }}</span>
+      }
+    </div>
+
+    <p class="hint muted">
+      @if (store.maxSizeMb()) {
+        Targeting <strong>≤ {{ store.maxSizeMb() }} MB</strong> — bitrate is computed to fit
+        (overrides the quality slider).
+      } @else if (store.compressionEnabled()) {
+        <strong>{{ store.compression() | titlecase }}</strong> — {{ descriptions[store.compression()] }}
+      } @else {
+        Tick <em>Recompress</em> for quality control, or set a max size above. ⚡ marks GPU encoders.
+      }
+    </p>
+  </div>
+</section>
